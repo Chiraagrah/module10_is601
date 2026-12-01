@@ -48,7 +48,7 @@ TestingSessionLocal = get_sessionmaker(engine=test_engine)
 # ======================================================================================
 # Helper Functions
 # ======================================================================================
-def create_fake_user() -> Dict[str, str]:
+def _create_fake_user_data() -> Dict[str, str]:
     """
     Generate a dictionary of fake user data for testing.
 
@@ -62,6 +62,12 @@ def create_fake_user() -> Dict[str, str]:
         "username": fake.unique.user_name(),
         "password": fake.password(length=12)
     }
+
+def create_fake_user() -> Dict[str, str]:
+    """Generate fake user data with a hashed password for model instances."""
+    user_data = _create_fake_user_data()
+    user_data["password_hash"] = User.hash_password(user_data.pop("password"))
+    return user_data
 
 @contextmanager
 def managed_db_session():
@@ -172,7 +178,7 @@ def db_session(request) -> Generator[Session, None, None]:
 @pytest.fixture
 def fake_user_data() -> Dict[str, str]:
     """Provide a dictionary of fake user data."""
-    return create_fake_user()
+    return _create_fake_user_data()
 
 @pytest.fixture
 def test_user(db_session: Session) -> User:
